@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rincón del Capricho | Belleza &amp; Bienestar</title>
+<meta name="description" content="Rincón del Capricho — un espacio de belleza y bienestar pensado para darte el gusto que te mereces.">
+
+<!--
+  NOTA SOBRE TIPOGRAFÍAS:
+  Las fuentes "Volstead" y "Rosmatika" son fuentes de pago / no disponibles en
+  Google Fonts, por lo que no se pueden cargar por CDN directamente. Se usaron
+  como reemplazo "Fraunces" (display, con carácter y calidez, similar espíritu
+  a Rosmatika) y "Jost" (texto, geométrica y limpia, similar a Volstead).
+  Si comprás las fuentes originales, agregá tus @font-face arriba de :root
+  y reemplazá los valores de --font-display / --font-body. El resto del
+  CSS no necesita tocarse.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --wine:        #6E1E3A;
+    --wine-dark:   #43101F;
+    --wine-soft:   #8C3A57;
+    --pink:        #F4D3DF;
+    --pink-soft:   #FBEAEF;
+    --violet:      #D9C7EB;
+    --violet-soft: #EFE6F7;
+    --cream:       #FBF5F2;
+    --ink:         #3A1424;
+    --ink-60:      rgba(58,20,36,.62);
+    --white:       #FFFFFF;
+
+    --font-display: "Fraunces", serif;
+    --font-body: "Jost", sans-serif;
+
+    --radius-lg: 28px;
+    --radius-md: 18px;
+    --ease: cubic-bezier(.22,.61,.36,1);
+    --container: 1160px;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-weight:300;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{ max-width:100%; display:block; }
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; margin:0; padding:0; }
+  h1,h2,h3{ font-family:var(--font-display); margin:0; font-weight:600; color:var(--wine-dark); }
+  p{ margin:0; }
+  button{ font-family:inherit; cursor:pointer; }
+  section{ position:relative; }
+
+  .container{
+    width:100%;
+    max-width:var(--container);
+    margin:0 auto;
+    padding:0 6vw;
+  }
+
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:.6em;
+    font-family:var(--font-body);
+    font-size:.72rem;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--wine);
+    font-weight:500;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:1px;
+    background:var(--wine);
+    display:inline-block;
+  }
+
+  /* ============ SCROLL REVEAL ============ */
+  .reveal{
+    opacity:0;
+    transform:translateY(28px);
+    transition:opacity .9s var(--ease), transform .9s var(--ease);
+  }
+  .reveal.visible{ opacity:1; transform:translateY(0); }
+  .reveal-delay-1.visible{ transition-delay:.1s; }
+  .reveal-delay-2.visible{ transition-delay:.22s; }
+  .reveal-delay-3.visible{ transition-delay:.34s; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; }
+  }
+
+  /* ============ NAV ============ */
+  .nav{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:26px 6vw;
+    transition:padding .4s var(--ease), background .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .nav.scrolled{
+    padding:14px 6vw;
+    background:rgba(251,245,242,.86);
+    backdrop-filter:blur(10px);
+    box-shadow:0 8px 30px -18px rgba(67,16,31,.35);
+  }
+  .nav__logo{
+    font-family:var(--font-display);
+    font-size:1.25rem;
+    font-weight:600;
+    color:var(--wine-dark);
+    letter-spacing:.01em;
+  }
+  .nav__logo em{ font-style:italic; color:var(--wine); }
+  .nav__links{
+    display:flex;
+    gap:2.4rem;
+    font-size:.85rem;
+    letter-spacing:.03em;
+  }
+  .nav__links a{
+    position:relative;
+    padding-bottom:4px;
+    color:var(--ink);
+    transition:color .3s;
+  }
+  .nav__links a::after{
+    content:"";
+    position:absolute; left:0; bottom:0;
+    width:0; height:1px;
+    background:var(--wine);
+    transition:width .35s var(--ease);
+  }
+  .nav__links a:hover{ color:var(--wine); }
+  .nav__links a:hover::after{ width:100%; }
+
+  .nav__toggle{
+    display:none;
+    flex-direction:column;
+    gap:5px;
+    background:none;
+    border:none;
+    padding:8px;
+    z-index:110;
+  }
+  .nav__toggle span{
+    width:24px; height:1.5px;
+    background:var(--wine-dark);
+    transition:transform .35s var(--ease), opacity .35s var(--ease);
+  }
+  .nav__toggle.open span:nth-child(1){ transform:translateY(6.5px) rotate(45deg); }
+  .nav__toggle.open span:nth-child(2){ opacity:0; }
+  .nav__toggle.open span:nth-child(3){ transform:translateY(-6.5px) rotate(-45deg); }
+
+  /* ============ HERO ============ */
+  .hero{
+    min-height:100svh;
+    display:flex;
+    align-items:center;
+    padding:140px 6vw 80px;
+    background:
+      radial-gradient(60% 55% at 82% 12%, var(--pink) 0%, transparent 65%),
+      radial-gradient(55% 50% at 8% 92%, var(--violet-soft) 0%, transparent 70%),
+      var(--cream);
+    overflow:hidden;
+  }
+  .hero__inner{
+    width:100%;
+    max-width:var(--container);
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:1.15fr .85fr;
+    gap:4vw;
+    align-items:center;
+  }
+  .hero__title{
+    font-size:clamp(2.6rem, 6vw, 4.6rem);
+    line-height:1.04;
+    letter-spacing:-.01em;
+  }
+  .hero__title .line2{
+    display:block;
+    font-style:italic;
+    font-weight:500;
+    color:var(--wine);
+  }
+  .hero__subtitle{
+    margin-top:1.6rem;
+    max-width:34ch;
+    font-size:1.08rem;
+    color:var(--ink-60);
+    font-weight:300;
+  }
+  .hero__cta{
+    margin-top:2.4rem;
+    display:flex;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.5em;
+    padding:.95em 1.9em;
+    border-radius:999px;
+    font-size:.85rem;
+    letter-spacing:.04em;
+    font-weight:500;
+    border:1px solid transparent;
+    transition:transform .35s var(--ease), box-shadow .35s var(--ease), background .35s, color .35s, border-color .35s;
+  }
+  .btn:hover{ transform:translateY(-3px); }
+  .btn--primary{
+    background:var(--wine);
+    color:var(--white);
+    box-shadow:0 14px 30px -14px rgba(110,30,58,.55);
+  }
+  .btn--primary:hover{ background:var(--wine-dark); box-shadow:0 18px 34px -12px rgba(67,16,31,.55); }
+  .btn--ghost{
+    background:transparent;
+    color:var(--wine-dark);
+    border-color:rgba(110,30,58,.3);
+  }
+  .btn--ghost:hover{ border-color:var(--wine); background:var(--pink-soft); }
+
+  /* signature blob */
+  .hero__blob-wrap{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:340px;
+  }
+  .blob{
+    width:min(92%, 380px);
+    aspect-ratio:1/1;
+    background:linear-gradient(150deg, var(--pink) 0%, var(--violet) 55%, var(--wine-soft) 100%);
+    animation:morph 11s var(--ease) infinite alternate;
+    box-shadow:0 30px 70px -30px rgba(110,30,58,.45);
+    position:relative;
+  }
+  .blob::after{
+    content:"";
+    position:absolute; inset:14%;
+    border:1px solid rgba(255,255,255,.55);
+    border-radius:inherit;
+    animation:morph 11s var(--ease) infinite alternate-reverse;
+  }
+  .blob__mark{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:var(--font-display);
+    font-style:italic;
+    font-size:1.1rem;
+    color:var(--white);
+    text-align:center;
+    letter-spacing:.02em;
+  }
+  @keyframes morph{
+    0%{   border-radius:62% 38% 55% 45% / 48% 42% 58% 52%; }
+    33%{  border-radius:45% 55% 40% 60% / 60% 40% 60% 40%; }
+    66%{  border-radius:55% 45% 65% 35% / 40% 60% 40% 60%; }
+    100%{ border-radius:38% 62% 45% 55% / 55% 45% 55% 45%; }
+  }
+
+  .scroll-hint{
+    position:absolute;
+    bottom:34px; left:50%;
+    transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    font-size:.68rem;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--ink-60);
+  }
+  .scroll-hint__line{
+    width:1px; height:34px;
+    background:linear-gradient(var(--wine), transparent);
+    animation:scrollpulse 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollpulse{
+    0%,100%{ opacity:.3; } 50%{ opacity:1; }
+  }
+
+  /* ============ SOBRE MI ============ */
+  .about{ padding:130px 0 110px; }
+  .about__grid{
+    display:grid;
+    grid-template-columns:.8fr 1.2fr;
+    gap:6vw;
+    align-items:center;
+  }
+  .about__frame{
+    position:relative;
+    aspect-ratio:4/5;
+    border-radius:var(--radius-lg);
+    background:linear-gradient(160deg, var(--violet-soft), var(--pink-soft));
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .about__frame::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      radial-gradient(120% 90% at 20% 10%, var(--pink) 0%, transparent 55%),
+      radial-gradient(100% 90% at 90% 90%, var(--violet) 0%, transparent 60%);
+    opacity:.9;
+  }
+  .about__frame span{
+    position:relative;
+    font-family:var(--font-display);
+    font-style:italic;
+    font-size:1.4rem;
+    color:var(--wine-dark);
+    text-align:center;
+    padding:0 2rem;
+  }
+  .about__label{ margin-bottom:1.1rem; }
+  .about__title{ font-size:clamp(1.9rem, 3.4vw, 2.7rem); margin-bottom:1.4rem; max-width:14ch; }
+  .about__text{ color:var(--ink-60); max-width:52ch; font-size:1rem; }
+  .about__text + .about__text{ margin-top:1rem; }
+  .about__signature{
+    margin-top:2.2rem;
+    font-family:var(--font-display);
+    font-style:italic;
+    font-size:1.3rem;
+    color:var(--wine);
+  }
+
+  /* ============ SERVICIOS ============ */
+  .services{
+    padding:110px 0;
+    background:linear-gradient(180deg, var(--cream), var(--pink-soft) 45%, var(--cream));
+  }
+  .section-head{
+    text-align:center;
+    max-width:640px;
+    margin:0 auto 4rem;
+  }
+  .section-head .eyebrow{ justify-content:center; }
+  .section-head .eyebrow::before{ display:none; }
+  .section-head h2{ margin-top:1rem; font-size:clamp(1.9rem, 3.4vw, 2.6rem); }
+  .section-head p{ margin-top:1rem; color:var(--ink-60); }
+
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1.8rem;
+  }
+  .card{
+    background:var(--white);
+    border-radius:var(--radius-md);
+    padding:2.6rem 2.1rem;
+    box-shadow:0 20px 45px -30px rgba(110,30,58,.3);
+    transition:transform .45s var(--ease), box-shadow .45s var(--ease);
+  }
+  .card:hover{
+    transform:translateY(-10px);
+    box-shadow:0 30px 55px -25px rgba(110,30,58,.4);
+  }
+  .card__icon{
+    width:52px; height:52px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--pink-soft);
+    margin-bottom:1.6rem;
+  }
+  .card:nth-child(2) .card__icon{ background:var(--violet-soft); }
+  .card:nth-child(3) .card__icon{ background:var(--pink-soft); }
+  .card__icon svg{ width:24px; height:24px; stroke:var(--wine); }
+  .card h3{ font-size:1.25rem; margin-bottom:.8rem; }
+  .card p{ color:var(--ink-60); font-size:.94rem; }
+  .card__price{
+    display:block;
+    margin-top:1.4rem;
+    font-family:var(--font-display);
+    font-style:italic;
+    color:var(--wine);
+    font-size:1rem;
+  }
+
+  /* ============ TESTIMONIOS ============ */
+  .testimonials{ padding:110px 0; }
+  .t-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1.6rem;
+  }
+  .t-card{
+    background:var(--white);
+    border-radius:var(--radius-md);
+    padding:2.4rem 2rem;
+    position:relative;
+    border:1px solid rgba(110,30,58,.08);
+  }
+  .t-card__quote{
+    font-family:var(--font-display);
+    font-size:2.6rem;
+    line-height:.5;
+    color:var(--pink);
+    display:block;
+    margin-bottom:1rem;
+  }
+  .t-card p{ color:var(--ink); font-size:.98rem; font-style:italic; }
+  .t-card__author{
+    margin-top:1.4rem;
+    display:flex;
+    align-items:center;
+    gap:.8rem;
+  }
+  .t-card__avatar{
+    width:38px; height:38px;
+    border-radius:50%;
+    background:linear-gradient(160deg, var(--pink), var(--violet));
+    flex-shrink:0;
+  }
+  .t-card__author strong{ display:block; font-size:.88rem; color:var(--wine-dark); }
+  .t-card__author span{ font-size:.78rem; color:var(--ink-60); font-style:normal; }
+
+  /* ============ CONTACTO ============ */
+  .contact{
+    padding:110px 0 130px;
+    background:linear-gradient(165deg, var(--wine-dark), var(--wine) 60%, var(--wine-soft));
+    color:var(--pink-soft);
+    border-radius:0;
+  }
+  .contact__grid{
+    display:grid;
+    grid-template-columns:.85fr 1.15fr;
+    gap:5vw;
+  }
+  .contact .eyebrow{ color:var(--pink); }
+  .contact .eyebrow::before{ background:var(--pink); }
+  .contact__title{ color:var(--white); font-size:clamp(1.9rem, 3.4vw, 2.6rem); margin-top:1rem; max-width:14ch; }
+  .contact__text{ margin-top:1.2rem; color:rgba(255,255,255,.72); max-width:40ch; }
+  .contact__info{ margin-top:2.4rem; display:flex; flex-direction:column; gap:.9rem; }
+  .contact__info a, .contact__info span{
+    font-size:.92rem; color:rgba(255,255,255,.86);
+    display:flex; align-items:center; gap:.7em;
+  }
+  .contact__info svg{ width:17px; height:17px; stroke:var(--pink); flex-shrink:0; }
+
+  .form{
+    display:grid;
+    gap:1.1rem;
+  }
+  .form__row{ display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+  .field{ position:relative; display:flex; flex-direction:column; }
+  .field label{
+    font-size:.72rem; letter-spacing:.1em; text-transform:uppercase;
+    color:rgba(255,255,255,.7); margin-bottom:.5rem;
+  }
+  .field input, .field textarea{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.24);
+    border-radius:12px;
+    padding:.9em 1.1em;
+    color:var(--white);
+    font-family:var(--font-body);
+    font-size:.94rem;
+    outline:none;
+    transition:border-color .3s, background .3s;
+  }
+  .field input::placeholder, .field textarea::placeholder{ color:rgba(255,255,255,.4); }
+  .field input:focus, .field textarea:focus{
+    border-color:var(--pink);
+    background:rgba(255,255,255,.13);
+  }
+  .field textarea{ resize:vertical; min-height:120px; }
+  .field small{
+    color:#ffd3d3;
+    font-size:.72rem;
+    margin-top:.4rem;
+    min-height:1em;
+  }
+  .form__submit{
+    justify-self:flex-start;
+    background:var(--white);
+    color:var(--wine-dark);
+    margin-top:.4rem;
+  }
+  .form__submit:hover{ background:var(--pink); }
+  .form__note{
+    font-size:.82rem;
+    color:rgba(255,255,255,.65);
+    min-height:1.2em;
+  }
+  .form__note.success{ color:#c9ffe0; }
+
+  /* ============ FOOTER ============ */
+  .footer{
+    padding:56px 0 34px;
+    background:var(--wine-dark);
+    color:rgba(255,255,255,.6);
+  }
+  .footer__top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:1.6rem;
+    padding-bottom:34px;
+    border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .footer__logo{
+    font-family:var(--font-display);
+    font-size:1.3rem;
+    color:var(--white);
+  }
+  .footer__logo em{ font-style:italic; color:var(--pink); }
+  .footer__links{ display:flex; gap:2rem; font-size:.85rem; }
+  .footer__links a:hover{ color:var(--pink); }
+  .footer__social{ display:flex; gap:.9rem; }
+  .footer__social a{
+    width:36px; height:36px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.22);
+    display:flex; align-items:center; justify-content:center;
+    transition:background .3s, border-color .3s, transform .3s;
+  }
+  .footer__social a:hover{ background:var(--wine); border-color:var(--wine); transform:translateY(-3px); }
+  .footer__social svg{ width:15px; height:15px; stroke:var(--white); }
+  .footer__bottom{
+    padding-top:26px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:.6rem;
+    font-size:.76rem;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 980px){
+    .hero__inner{ grid-template-columns:1fr; text-align:center; }
+    .hero__subtitle{ margin-left:auto; margin-right:auto; }
+    .hero__cta{ justify-content:center; }
+    .hero__blob-wrap{ order:-1; min-height:260px; }
+    .about__grid{ grid-template-columns:1fr; }
+    .about__frame{ aspect-ratio:16/10; max-width:420px; margin:0 auto; }
+    .about__title, .about__text, .about__signature{ margin-left:auto; margin-right:auto; }
+    .about{ text-align:center; }
+    .cards{ grid-template-columns:1fr 1fr; }
+    .t-grid{ grid-template-columns:1fr; }
+    .contact__grid{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width: 720px){
+    .nav__links{
+      position:fixed; inset:0 0 0 auto;
+      width:78%; max-width:320px;
+      background:var(--wine-dark);
+      flex-direction:column;
+      justify-content:center;
+      align-items:flex-start;
+      gap:2rem;
+      padding:0 3rem;
+      transform:translateX(100%);
+      transition:transform .5s var(--ease);
+      z-index:105;
+    }
+    .nav__links.open{ transform:translateX(0); }
+    .nav__links a{ color:var(--pink-soft); font-size:1.05rem; }
+    .nav__links a:hover{ color:var(--white); }
+    .nav__toggle{ display:flex; }
+    .cards{ grid-template-columns:1fr; }
+    .form__row{ grid-template-columns:1fr; }
+    .footer__top, .footer__bottom{ flex-direction:column; align-items:flex-start; }
+    .hero{ padding-top:120px; }
+  }
+
+  @media (max-width: 420px){
+    .hero__title{ font-size:2.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav">
+  <a href="#top" class="nav__logo">Rincón del <em>Capricho</em></a>
+  <ul class="nav__links" id="navLinks">
+    <li><a href="#sobre-mi">Sobre mí</a></li>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#testimonios">Testimonios</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero__inner">
+    <div>
+      <p class="eyebrow reveal">Belleza &amp; bienestar</p>
+      <h1 class="hero__title reveal reveal-delay-1">
+        Date el gusto
+        <span class="line2">que te merecés</span>
+      </h1>
+      <p class="hero__subtitle reveal reveal-delay-2">
+        Un rincón pensado para vos: cuidado personal, calma y detalles
+        que se notan. Sin apuro, a tu ritmo.
+      </p>
+      <div class="hero__cta reveal reveal-delay-3">
+        <a href="#contacto" class="btn btn--primary">Reservar mi turno</a>
+        <a href="#servicios" class="btn btn--ghost">Ver servicios</a>
+      </div>
+    </div>
+    <div class="hero__blob-wrap reveal reveal-delay-2">
+      <div class="blob">
+        <div class="blob__mark">tu momento,<br>tu capricho</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>Scroll</span><span class="scroll-hint__line"></span></div>
+</header>
+
+<!-- ============ SOBRE MI ============ -->
+<section class="about" id="sobre-mi">
+  <div class="container about__grid">
+    <div class="about__frame reveal">
+      <span>“Cada detalle<br>tiene su porqué”</span>
+    </div>
+    <div>
+      <p class="eyebrow about__label reveal">Sobre mí</p>
+      <h2 class="about__title reveal reveal-delay-1">La persona detrás del Rincón</h2>
+      <p class="about__text reveal reveal-delay-2">
+        Empecé Rincón del Capricho porque creo que cuidarse no debería
+        sentirse como una obligación más de la semana. Cada servicio lo pienso
+        como un momento aparte: buena música, buenos productos y tiempo real
+        para vos.
+      </p>
+      <p class="about__text reveal reveal-delay-3">
+        Con formación continua y años de práctica, combino técnica y
+        cuidado del detalle para que el resultado dure y el rato de estar
+        acá también se disfrute.
+      </p>
+      <p class="about__signature reveal reveal-delay-3">— Fundadora, Rincón del Capricho</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICIOS ============ -->
+<section class="services" id="servicios">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Servicios</p>
+      <h2>Elegí tu capricho</h2>
+      <p>Tres formas de darte un espacio propio. Todas con la misma atención al detalle.</p>
+    </div>
+
+    <div class="cards">
+      <article class="card reveal">
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-7-4.35-9.5-8.5C.7 8.9 2.3 5 6 5c2 0 3.3 1 4 2 1 1.5-1 3-2 4 1.7 1.6 3 3 4 4.5 1-1.5 2.3-2.9 4-4.5-1-1-3-2.5-2-4 .7-1 2-2 4-2 3.7 0 5.3 3.9 3.5 7.5C19 16.65 12 21 12 21Z"/>
+          </svg>
+        </div>
+        <h3>Manicura &amp; pedicura</h3>
+        <p>Esmaltado semipermanente, diseño de uñas y cuidado de cutículas en un ambiente relajado.</p>
+        <span class="card__price">Desde $8.000</span>
+      </article>
+
+      <article class="card reveal reveal-delay-1">
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M8 13c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2M9 9h.01M15 9h.01"/>
+          </svg>
+        </div>
+        <h3>Tratamientos faciales</h3>
+        <p>Limpieza profunda, hidratación y protocolos personalizados según tu tipo de piel.</p>
+        <span class="card__price">Desde $12.000</span>
+      </article>
+
+      <article class="card reveal reveal-delay-2">
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 18c2-1 3-3 3-5 0-3-2-4-2-7 0 0 4-1 6 2 1-2 4-2 4-2 1 3-1 4-1 7 0 2 1 4 3 5"/>
+            <path d="M9 21c1-.7 2-1.8 3-1.8s2 1.1 3 1.8"/>
+          </svg>
+        </div>
+        <h3>Spa &amp; relax corporal</h3>
+        <p>Masajes descontracturantes y rituales de relax pensados para bajar un cambio.</p>
+        <span class="card__price">Desde $15.000</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIOS ============ -->
+<section class="testimonials" id="testimonios">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Testimonios</p>
+      <h2>Lo que cuentan quienes ya vinieron</h2>
+    </div>
+
+    <div class="t-grid">
+      <article class="t-card reveal">
+        <span class="t-card__quote">“</span>
+        <p>Salí de ahí sintiéndome otra persona. La atención es súper cálida y se nota el cuidado en cada detalle.</p>
+        <div class="t-card__author">
+          <div class="t-card__avatar"></div>
+          <div><strong>Marina G.</strong><span>Clienta desde 2023</span></div>
+        </div>
+      </article>
+
+      <article class="t-card reveal reveal-delay-1">
+        <span class="t-card__quote">“</span>
+        <p>Probé varios lugares antes y ninguno se compara. El semipermanente me dura muchísimo más.</p>
+        <div class="t-card__author">
+          <div class="t-card__avatar"></div>
+          <div><strong>Lucía R.</strong><span>Clienta frecuente</span></div>
+        </div>
+      </article>
+
+      <article class="t-card reveal reveal-delay-2">
+        <span class="t-card__quote">“</span>
+        <p>El facial fue justo lo que necesitaba. Un ratito solo para mí, sin apuro y con resultados reales.</p>
+        <div class="t-card__author">
+          <div class="t-card__avatar"></div>
+          <div><strong>Sol M.</strong><span>Primera visita</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACTO ============ -->
+<section class="contact" id="contacto">
+  <div class="container contact__grid">
+    <div>
+      <p class="eyebrow reveal">Contacto</p>
+      <h2 class="contact__title reveal reveal-delay-1">Reservá tu momento</h2>
+      <p class="contact__text reveal reveal-delay-2">
+        Contame qué servicio te interesa y te respondo a la brevedad para
+        coordinar día y horario.
+      </p>
+      <div class="contact__info reveal reveal-delay-3">
+        <a href="mailto:hola@rincondelcapricho.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
+          hola@rincondelcapricho.com
+        </a>
+        <a href="tel:+5491100000000">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.4-1.4a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.8 2Z"/></svg>
+          +54 9 11 0000-0000
+        </a>
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.5C5 14.7 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.3"/></svg>
+          Crespo, Entre Ríos, Argentina
+        </span>
+      </div>
+    </div>
+
+    <form class="form reveal reveal-delay-2" id="contactForm" novalidate>
+      <div class="form__row">
+        <div class="field">
+          <label for="nombre">Nombre</label>
+          <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required>
+          <small data-error="nombre"></small>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="tu@email.com" required>
+          <small data-error="email"></small>
+        </div>
+      </div>
+      <div class="field">
+        <label for="servicio">Servicio de interés</label>
+        <input type="text" id="servicio" name="servicio" placeholder="Manicura, facial, masajes...">
+      </div>
+      <div class="field">
+        <label for="mensaje">Mensaje</label>
+        <textarea id="mensaje" name="mensaje" placeholder="Contame qué día y horario te vendría bien..." required></textarea>
+        <small data-error="mensaje"></small>
+      </div>
+      <button type="submit" class="btn form__submit">Enviar mensaje</button>
+      <p class="form__note" id="formNote"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <a href="#top" class="footer__logo">Rincón del <em>Capricho</em></a>
+      <ul class="footer__links">
+        <li><a href="#sobre-mi">Sobre mí</a></li>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#testimonios">Testimonios</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+      <div class="footer__social">
+        <a href="#" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+        </a>
+        <a href="#" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20l1-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+        </a>
+        <a href="#" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M14 9h3V6h-3a3 3 0 0 0-3 3v2H8v3h3v6h3v-6h3l1-3h-4V9a1 1 0 0 1 1-1Z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span id="year"></span> Rincón del Capricho. Todos los derechos reservados.</span>
+      <span>Hecho con cariño, para gente que se cuida.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // Año dinámico
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Nav: sombra al hacer scroll
+  var nav = document.getElementById('nav');
+  var onScroll = function(){
+    nav.classList.toggle('scrolled', window.scrollY > 24);
+  };
+  document.addEventListener('scroll', onScroll, { passive:true });
+  onScroll();
+
+  // Menú mobile
+  var toggle = document.getElementById('navToggle');
+  var links = document.getElementById('navLinks');
+  toggle.addEventListener('click', function(){
+    var isOpen = links.classList.toggle('open');
+    toggle.classList.toggle('open', isOpen);
+    toggle.setAttribute('aria-expanded', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  });
+  links.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      links.classList.remove('open');
+      toggle.classList.remove('open');
+      toggle.setAttribute('aria-expanded', false);
+      document.body.style.overflow = '';
+    });
+  });
+
+  // Scroll reveal
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('visible'); });
+  }
+
+  // Validación simple de formulario
+  var form = document.getElementById('contactForm');
+  var note = document.getElementById('formNote');
+
+  function setError(field, msg){
+    var small = form.querySelector('[data-error="' + field + '"]');
+    if (small) small.textContent = msg || '';
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var nombre = form.nombre.value.trim();
+    var email = form.email.value.trim();
+    var mensaje = form.mensaje.value.trim();
+    var valid = true;
+
+    setError('nombre', ''); setError('email', ''); setError('mensaje', '');
+
+    if (nombre.length < 2){
+      setError('nombre', 'Ingresá tu nombre.');
+      valid = false;
+    }
+    var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRe.test(email)){
+      setError('email', 'Ingresá un email válido.');
+      valid = false;
+    }
+    if (mensaje.length < 5){
+      setError('mensaje', 'Contanos un poco más.');
+      valid = false;
+    }
+
+    if (!valid){
+      note.textContent = 'Revisá los campos marcados.';
+      note.classList.remove('success');
+      return;
+    }
+
+    // Simulación de envío (reemplazar por integración real: fetch a tu backend,
+    // Formspree, EmailJS, etc.)
+    note.textContent = 'Enviando...';
+    note.classList.remove('success');
+    setTimeout(function(){
+      note.textContent = '¡Gracias, ' + nombre.split(' ')[0] + '! Te vamos a responder a la brevedad.';
+      note.classList.add('success');
+      form.reset();
+    }, 700);
+  });
+})();
+</script>
+</body>
+</html>
